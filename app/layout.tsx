@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "DateNights" }],
   creator: "DateNights",
-  metadataBase: new URL("https://datenights.nl"),
+  metadataBase: new URL("https://datenights-lyart.vercel.app"),
   openGraph: {
     type: "website",
     locale: "nl_NL",

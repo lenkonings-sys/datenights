@@ -5,15 +5,11 @@ import {
   Heart,
   Sparkles,
   ShoppingBag,
-  MapPin,
-  Shuffle,
-  BookOpen,
   Star,
   Clock,
   Users,
   Gift,
   X,
-  Menu,
   ShoppingCart,
   Check,
   Eye,
@@ -25,19 +21,16 @@ import {
 import Link from "next/link";
 import { useProducten, type Product } from "@/lib/useData2";
 import Navbar from "@/components/navbar";
-
-// ============================================
-// NAVBAR
-// ============================================
+import { useCart } from "@/lib/useCart";
 
 // ============================================
 // SHOP PAGINA — SUPABASE VERSIE
 // ============================================
 function ShopPagina() {
   const { producten, laden } = useProducten();
+  const { toevoegen, verwijderen, zitIn, cart } = useCart();
   const [filterCategorie, setFilterCategorie] = useState<string>("Alle");
   const [geselecteerdProduct, setGeselecteerdProduct] = useState<Product | null>(null);
-  const [winkelmand, setWinkelmand] = useState<string[]>([]);
   const [toonMandMelding, setToonMandMelding] = useState(false);
 
   const categorieën = ["Alle", "Mysterie", "Escape", "Challenges", "Bundel", "Seizoen"];
@@ -45,12 +38,14 @@ function ShopPagina() {
     ? producten
     : producten.filter((p) => p.categorie === filterCategorie);
 
-  const voegToeAanMand = (productId: string) => {
-    if (!winkelmand.includes(productId)) {
-      setWinkelmand([...winkelmand, productId]);
-      setToonMandMelding(true);
-      setTimeout(() => setToonMandMelding(false), 2000);
+  const voegToeAanMand = (product: Product) => {
+    if (zitIn(product.id)) {
+      verwijderen(product.id);
+      return;
     }
+    toevoegen({ id: product.id, naam: product.naam, prijs: product.prijs, categorie: product.categorie });
+    setToonMandMelding(true);
+    setTimeout(() => setToonMandMelding(false), 2000);
   };
 
   const badgeKleur: Record<string, string> = {
@@ -189,13 +184,13 @@ function ShopPagina() {
                     )}
                     <span className="text-2xl font-bold text-navy-500">€{product.prijs.toFixed(2)}</span>
                   </div>
-                  <button onClick={() => voegToeAanMand(product.id)}
+                  <button onClick={() => voegToeAanMand(product)}
                     className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
-                      winkelmand.includes(product.id)
+                      zitIn(product.id)
                         ? "bg-green-500 text-white"
                         : "bg-coral-500 text-white hover:bg-coral-600"
                     }`}>
-                    {winkelmand.includes(product.id) ? (
+                    {zitIn(product.id) ? (
                       <span className="flex items-center gap-1"><Check className="w-4 h-4" /> Toegevoegd</span>
                     ) : (
                       <span className="flex items-center gap-1"><ShoppingCart className="w-4 h-4" /> In winkelmand</span>
@@ -208,19 +203,16 @@ function ShopPagina() {
         </div>
 
         {/* Winkelmand samenvatting */}
-        {winkelmand.length > 0 && (
+        {cart.length > 0 && (
           <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-navy-500 text-white px-8 py-4 rounded-2xl shadow-2xl flex items-center gap-6">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-coral-500 rounded-full flex items-center justify-center">
                 <ShoppingCart className="w-5 h-5" />
               </div>
               <div>
-                <p className="font-bold">{winkelmand.length} {winkelmand.length === 1 ? "product" : "producten"}</p>
+                <p className="font-bold">{cart.length} {cart.length === 1 ? "product" : "producten"}</p>
                 <p className="text-sm text-white/70">
-                  €{winkelmand.reduce((total, id) => {
-                    const product = producten.find((p) => p.id === id);
-                    return total + (product?.prijs || 0);
-                  }, 0).toFixed(2)}
+                  €{cart.reduce((sum, i) => sum + i.prijs, 0).toFixed(2)}
                 </p>
               </div>
             </div>
@@ -303,13 +295,13 @@ function ShopPagina() {
                     )}
                     <span className="text-3xl font-bold text-navy-500">€{geselecteerdProduct.prijs.toFixed(2)}</span>
                   </div>
-                  <button onClick={() => { voegToeAanMand(geselecteerdProduct.id); setGeselecteerdProduct(null); }}
+                  <button onClick={() => { voegToeAanMand(geselecteerdProduct); setGeselecteerdProduct(null); }}
                     className={`px-6 py-3 rounded-full font-medium transition-all ${
-                      winkelmand.includes(geselecteerdProduct.id)
+                      zitIn(geselecteerdProduct.id)
                         ? "bg-green-500 text-white"
                         : "bg-coral-500 text-white hover:bg-coral-600 hover:scale-105"
                     }`}>
-                    {winkelmand.includes(geselecteerdProduct.id) ? (
+                    {zitIn(geselecteerdProduct.id) ? (
                       <span className="flex items-center gap-2"><Check className="w-5 h-5" /> Al in winkelmand</span>
                     ) : (
                       <span className="flex items-center gap-2"><ShoppingCart className="w-5 h-5" /> In winkelmand</span>

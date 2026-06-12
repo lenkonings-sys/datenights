@@ -64,19 +64,19 @@ function Hero() {
       </div>
 
       <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
-        <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full mb-8">
+        <Link href="/spel/swipe-right-to-die" className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm px-4 py-2 rounded-full mb-8 hover:bg-white/20 transition-colors">
           <Sparkles className="w-4 h-4 text-goud-500" />
           <span className="text-white/80 text-sm">
-            Nieuw: Moord-Mysterie Date Avond — binnenkort beschikbaar!
+            Nieuw: Swipe Right to Die — Moord-Mysterie Date Avond!
           </span>
-        </div>
+        </Link>
 
         <h1 className="text-4xl sm:text-5xl md:text-7xl font-display font-bold text-white mb-6 leading-tight">
           Maak van elke avond
           <br />
           een{" "}
           <span
-            className={`text-coral-400 inline-block transition-all duration-400 ${
+            className={`text-coral-400 inline-block transition-all duration-300 ${
               fade ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"
             }`}
           >
@@ -157,7 +157,7 @@ function Features() {
       icon: Sparkles,
       titel: "Date Roulette",
       beschrijving:
-        "Draai aan het wiel en doe wat eruit komt — geen excuses! Perfect voor spontane stellen.",
+        "Draai aan het wiel en doe wat eruit komt, geen excuses! Perfect voor spontane stellen.",
       kleur: "goud",
       link: "/roulette",
     },
@@ -277,9 +277,6 @@ function PopulaireProducten() {
                     {product.badge}
                   </span>
                 )}
-                <button className="absolute top-4 right-4 w-8 h-8 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center hover:bg-white/40 transition-colors">
-                  <Heart className="w-4 h-4 text-white" />
-                </button>
               </div>
 
               <div className="p-6">
@@ -631,7 +628,7 @@ function Footer() {
 export default function Home() {
   return (
     <main>
-<Navbar transparant />
+      <Navbar transparant />
       <Hero />
       <Features />
       <PopulaireProducten />

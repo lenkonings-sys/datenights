@@ -14,7 +14,7 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   title: {
-    default: "DateNights — Maak van elke avond een onvergetelijke date",
+    default: "DateNights - Maak van elke avond een onvergetelijke date",
     template: "%s | DateNights",
   },
   description:
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "DateNights — Maak van elke avond een onvergetelijke date",
+    title: "DateNights - Maak van elke avond een onvergetelijke date",
     description:
       "Unieke date-ervaringen voor thuis. Direct te downloaden!",
   },

@@ -10,18 +10,21 @@ import {
   BookOpen,
   X,
   Menu,
+  ShoppingCart,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useCart } from "@/lib/useCart";
 
-interface navbarProps {
-  transparant?: boolean; // Voor homepage: transparante navbar bij top
+interface NavbarProps {
+  transparant?: boolean;
 }
 
-export default function navbar({ transparant = false }: navbarProps) {
+export default function Navbar({ transparant = false }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const { cart } = useCart();
 
   useEffect(() => {
     if (!transparant) return;
@@ -79,6 +82,18 @@ export default function navbar({ transparant = false }: navbarProps) {
               className="text-sm text-navy-500/70 hover:text-coral-500 transition-colors"
             >
               Inloggen
+            </Link>
+            <Link
+              href="/checkout"
+              className="relative text-navy-500/70 hover:text-coral-500 transition-colors p-1"
+              title="Winkelmand"
+            >
+              <ShoppingCart className="w-5 h-5" />
+              {cart.length > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 bg-coral-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                  {cart.length}
+                </span>
+              )}
             </Link>
             <Link
               href="/shop"

@@ -60,6 +60,24 @@ interface Stad {
   actief: boolean;
   volgorde: number;
 }
+interface Locatie {
+  id: string;
+  naam: string;
+  beschrijving: string;
+  stad_id: string;
+  categorie: string;
+  adres: string;
+  website: string | null;
+  telefoon: string | null;
+  prijs_niveau: string;
+  rating: number;
+  foto_url: string | null;
+  tags: string[];
+  affiliate_link: string | null;
+  actief: boolean;
+  volgorde: number;
+}
+
 
 // ============================================
 // ADMIN DASHBOARD
@@ -68,8 +86,10 @@ export default function AdminDashboard() {
   const router = useRouter();
   const [laden, setLaden] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [activeTab, setActiveTab] = useState<"dashboard" | "ideeen" | "producten" | "steden">("dashboard");
+ const [activeTab, setActiveTab] = useState<"dashboard" | "ideeen" | "producten" | "steden" | "locaties">("dashboard");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [locaties, setLocaties] = useState<Locatie[]>([]);
+
 
   // Data
   const [ideeen, setIdeeen] = useState<DateIdee[]>([]);
@@ -97,16 +117,18 @@ export default function AdminDashboard() {
     checkAdmin();
   }, []);
 
-  const fetchAlles = async () => {
-    const [ideeenRes, productenRes, stedenRes] = await Promise.all([
-      supabase.from("date_ideeen").select("*").order("abc_letter").order("naam"),
-      supabase.from("producten").select("*").order("volgorde"),
-      supabase.from("steden").select("*").order("volgorde"),
-    ]);
-    if (ideeenRes.data) setIdeeen(ideeenRes.data);
-    if (productenRes.data) setProducten(productenRes.data);
-    if (stedenRes.data) setSteden(stedenRes.data);
-  };
+const fetchAlles = async () => {
+  const [ideeenRes, productenRes, stedenRes, locatiesRes] = await Promise.all([
+    supabase.from("date_ideeen").select("*").order("abc_letter").order("naam"),
+    supabase.from("producten").select("*").order("volgorde"),
+    supabase.from("steden").select("*").order("volgorde"),
+    supabase.from("locaties").select("*").order("volgorde").order("rating", { ascending: false }),
+  ]);
+  if (ideeenRes.data) setIdeeen(ideeenRes.data);
+  if (productenRes.data) setProducten(productenRes.data);
+  if (stedenRes.data) setSteden(stedenRes.data);
+  if (locatiesRes.data) setLocaties(locatiesRes.data);
+};
 
   const uitloggen = async () => {
     await supabase.auth.signOut();
@@ -120,13 +142,14 @@ export default function AdminDashboard() {
       </div>
     );
   }
+const tabs = [
+  { id: "dashboard" as const, naam: "Dashboard", icon: LayoutDashboard },
+  { id: "ideeen" as const, naam: "Date Ideeën", icon: Lightbulb },
+  { id: "producten" as const, naam: "Producten", icon: Package },
+  { id: "steden" as const, naam: "Steden", icon: Map },
+  { id: "locaties" as const, naam: "Locaties", icon: MapPin },
+];
 
-  const tabs = [
-    { id: "dashboard" as const, naam: "Dashboard", icon: LayoutDashboard },
-    { id: "ideeen" as const, naam: "Date Ideeën", icon: Lightbulb },
-    { id: "producten" as const, naam: "Producten", icon: Package },
-    { id: "steden" as const, naam: "Steden", icon: Map },
-  ];
 
   return (
     <div className="min-h-screen bg-gray-50 flex">
@@ -255,8 +278,12 @@ export default function AdminDashboard() {
         {/* PRODUCTEN TAB */}
         {activeTab === "producten" && <ProductenTab producten={producten} onRefresh={fetchAlles} />}
 
-        {/* STEDEN TAB */}
-        {activeTab === "steden" && <StedenTab steden={steden} onRefresh={fetchAlles} />}
+{/* STEDEN TAB */}
+{activeTab === "steden" && <StedenTab steden={steden} onRefresh={fetchAlles} />}
+
+{/* LOCATIES TAB */}
+{activeTab === "locaties" && <LocatiesTab locaties={locaties} steden={steden} onRefresh={fetchAlles} />}
+
       </main>
     </div>
   );
@@ -341,6 +368,7 @@ function StedenTab({ steden, onRefresh }: { steden: Stad[]; onRefresh: () => voi
     </div>
   );
 }
+
 
 // ============================================
 // DATE IDEEËN TAB
@@ -817,3 +845,312 @@ function ProductenTab({ producten, onRefresh }: { producten: Product[]; onRefres
     </div>
   );
 }
+
+// ============================================
+// LOCATIES TAB
+// ============================================
+function LocatiesTab({ locaties, steden, onRefresh }: { locaties: Locatie[]; steden: Stad[]; onRefresh: () => void }) {
+  const [zoek, setZoek] = useState("");
+  const [filterStad, setFilterStad] = useState("Alle");
+  const [toonForm, setToonForm] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [form, setForm] = useState({
+    naam: "",
+    beschrijving: "",
+    stad_id: steden[0]?.id || "",
+    categorie: "Restaurant",
+    adres: "",
+    website: "",
+    telefoon: "",
+    prijs_niveau: "€€",
+    rating: 0,
+    tags: [""],
+    affiliate_link: "",
+  });
+
+  const categorieOpties = ["Restaurant", "Activiteit", "Buiten", "Uitgaan", "Cultuur", "Sport", "Wellness"];
+
+  const gefilterd = locaties.filter((loc) => {
+    if (filterStad !== "Alle" && loc.stad_id !== filterStad) return false;
+    if (zoek && !loc.naam.toLowerCase().includes(zoek.toLowerCase()) && !loc.categorie.toLowerCase().includes(zoek.toLowerCase())) return false;
+    return true;
+  });
+
+  const resetForm = () => {
+    setForm({
+      naam: "", beschrijving: "", stad_id: steden[0]?.id || "", categorie: "Restaurant",
+      adres: "", website: "", telefoon: "", prijs_niveau: "€€", rating: 0, tags: [""], affiliate_link: "",
+    });
+    setEditId(null);
+    setToonForm(false);
+  };
+
+  const startEdit = (loc: Locatie) => {
+    setForm({
+      naam: loc.naam,
+      beschrijving: loc.beschrijving || "",
+      stad_id: loc.stad_id,
+      categorie: loc.categorie,
+      adres: loc.adres || "",
+      website: loc.website || "",
+      telefoon: loc.telefoon || "",
+      prijs_niveau: loc.prijs_niveau || "€€",
+      rating: loc.rating || 0,
+      tags: loc.tags && loc.tags.length > 0 ? loc.tags : [""],
+      affiliate_link: loc.affiliate_link || "",
+    });
+    setEditId(loc.id);
+    setToonForm(true);
+  };
+
+  const opslaan = async () => {
+    const data = {
+      ...form,
+      website: form.website || null,
+      telefoon: form.telefoon || null,
+      affiliate_link: form.affiliate_link || null,
+      tags: form.tags.filter((t) => t.trim()),
+    };
+    if (editId) {
+      await supabase.from("locaties").update(data).eq("id", editId);
+    } else {
+      await supabase.from("locaties").insert(data);
+    }
+    resetForm();
+    onRefresh();
+  };
+
+  const toggleActief = async (id: string, actief: boolean) => {
+    await supabase.from("locaties").update({ actief: !actief }).eq("id", id);
+    onRefresh();
+  };
+
+  const verwijder = async (id: string) => {
+    if (!confirm("Weet je zeker dat je deze locatie wilt verwijderen?")) return;
+    await supabase.from("locaties").delete().eq("id", id);
+    onRefresh();
+  };
+
+  const getStadNaam = (stadId: string) => {
+    return steden.find((s) => s.id === stadId)?.naam || "Onbekend";
+  };
+
+  const getStadEmoji = (stadId: string) => {
+    return steden.find((s) => s.id === stadId)?.emoji || "📍";
+  };
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-6">
+        <h1 className="text-2xl font-display font-bold text-navy-500">Locaties ({locaties.length})</h1>
+        <button onClick={() => { resetForm(); setToonForm(true); }}
+          className="bg-coral-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-coral-600 transition-colors flex items-center gap-2">
+          <Plus className="w-5 h-5" /> Nieuwe locatie
+        </button>
+      </div>
+
+      {/* Formulier */}
+      {toonForm && (
+        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 mb-6">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="font-bold text-navy-500">{editId ? "Locatie bewerken" : "Nieuwe locatie"}</h3>
+            <button onClick={resetForm} className="text-navy-500/40 hover:text-navy-500"><X className="w-5 h-5" /></button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-navy-500 mb-1">Naam *</label>
+              <input type="text" value={form.naam} onChange={(e) => setForm({ ...form, naam: e.target.value })}
+                placeholder="bijv. Restaurant De Meesterproef"
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-coral-500 text-sm" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-navy-500 mb-1">Stad *</label>
+              <select value={form.stad_id} onChange={(e) => setForm({ ...form, stad_id: e.target.value })}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-coral-500 text-sm">
+                {steden.map((s) => (
+                  <option key={s.id} value={s.id}>{s.emoji} {s.naam}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-navy-500 mb-1">Categorie</label>
+              <select value={form.categorie} onChange={(e) => setForm({ ...form, categorie: e.target.value })}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-coral-500 text-sm">
+                {categorieOpties.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-navy-500 mb-1">Prijs niveau</label>
+              <select value={form.prijs_niveau} onChange={(e) => setForm({ ...form, prijs_niveau: e.target.value })}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-coral-500 text-sm">
+                {["€", "€€", "€€€", "€€€€"].map((p) => <option key={p} value={p}>{p}</option>)}
+              </select>
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-navy-500 mb-1">Beschrijving</label>
+              <textarea value={form.beschrijving} onChange={(e) => setForm({ ...form, beschrijving: e.target.value })}
+                rows={2} placeholder="Korte beschrijving van de locatie..."
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-coral-500 text-sm" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-navy-500 mb-1">Adres</label>
+              <input type="text" value={form.adres} onChange={(e) => setForm({ ...form, adres: e.target.value })}
+                placeholder="Straat 123, Stad"
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-coral-500 text-sm" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-navy-500 mb-1">Telefoon</label>
+              <input type="text" value={form.telefoon} onChange={(e) => setForm({ ...form, telefoon: e.target.value })}
+                placeholder="024-1234567"
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-coral-500 text-sm" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-navy-500 mb-1">Website</label>
+              <input type="text" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })}
+                placeholder="https://..."
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-coral-500 text-sm" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-navy-500 mb-1">Affiliate link (optioneel)</label>
+              <input type="text" value={form.affiliate_link} onChange={(e) => setForm({ ...form, affiliate_link: e.target.value })}
+                placeholder="https://..."
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-coral-500 text-sm" />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-navy-500 mb-1">Rating (0-5)</label>
+              <input type="number" step="0.1" min="0" max="5" value={form.rating}
+                onChange={(e) => setForm({ ...form, rating: parseFloat(e.target.value) || 0 })}
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-coral-500 text-sm" />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-navy-500 mb-1">Tags</label>
+              {form.tags.map((tag, i) => (
+                <div key={i} className="flex gap-2 mb-2">
+                  <input type="text" value={tag}
+                    onChange={(e) => {
+                      const nieuw = [...form.tags];
+                      nieuw[i] = e.target.value;
+                      setForm({ ...form, tags: nieuw });
+                    }}
+                    placeholder={`Tag ${i + 1} (bijv. romantisch, terras)`}
+                    className="flex-1 px-3 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-coral-500 text-sm" />
+                  {form.tags.length > 1 && (
+                    <button onClick={() => setForm({ ...form, tags: form.tags.filter((_, idx) => idx !== i) })}
+                      className="text-red-400 hover:text-red-600"><Trash2 className="w-4 h-4" /></button>
+                  )}
+                </div>
+              ))}
+              <button onClick={() => setForm({ ...form, tags: [...form.tags, ""] })}
+                className="text-coral-500 text-sm font-medium flex items-center gap-1 mt-1">
+                <Plus className="w-4 h-4" /> Tag toevoegen
+              </button>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-3 mt-6">
+            <button onClick={resetForm} className="px-4 py-2 rounded-lg text-navy-500/60 hover:text-navy-500 transition-colors">Annuleren</button>
+            <button onClick={opslaan} disabled={!form.naam || !form.stad_id}
+              className="bg-coral-500 text-white px-6 py-2 rounded-lg font-medium hover:bg-coral-600 transition-colors disabled:opacity-50 flex items-center gap-2">
+              <Save className="w-4 h-4" /> {editId ? "Opslaan" : "Toevoegen"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Zoek + filter */}
+      <div className="flex flex-col sm:flex-row gap-3 mb-6">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-navy-500/30" />
+          <input type="text" value={zoek} onChange={(e) => setZoek(e.target.value)}
+            placeholder="Zoek op naam of categorie..."
+            className="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-200 focus:outline-none focus:border-coral-500 text-sm" />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => setFilterStad("Alle")}
+            className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+              filterStad === "Alle" ? "bg-coral-500 text-white" : "bg-white text-navy-500/60 hover:bg-coral-50"
+            }`}>Alle steden</button>
+          {steden.map((stad) => (
+            <button key={stad.id} onClick={() => setFilterStad(stad.id)}
+              className={`px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                filterStad === stad.id ? "bg-coral-500 text-white" : "bg-white text-navy-500/60 hover:bg-coral-50"
+              }`}>{stad.emoji} {stad.naam}</button>
+          ))}
+        </div>
+      </div>
+
+      {/* Locaties lijst */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {gefilterd.map((loc) => (
+          <div key={loc.id} className={`bg-white rounded-xl p-6 shadow-sm border transition-all ${loc.actief ? "border-gray-100" : "border-red-200 opacity-60"}`}>
+            <div className="flex items-start justify-between mb-3">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <h3 className="font-display font-bold text-navy-500">{loc.naam}</h3>
+                </div>
+                <p className="text-xs text-navy-500/50">
+                  {getStadEmoji(loc.stad_id)} {getStadNaam(loc.stad_id)} · {loc.categorie} · {loc.prijs_niveau}
+                </p>
+              </div>
+              {loc.rating > 0 && (
+                <div className="flex items-center gap-1">
+                  <Star className="w-4 h-4 text-goud-500 fill-goud-500" />
+                  <span className="text-sm font-bold text-navy-500">{loc.rating}</span>
+                </div>
+              )}
+            </div>
+
+            {loc.beschrijving && (
+              <p className="text-sm text-navy-500/60 mb-3">{loc.beschrijving}</p>
+            )}
+
+            {loc.adres && (
+              <p className="text-xs text-navy-500/40 mb-2 flex items-center gap-1">
+                <MapPin className="w-3 h-3" /> {loc.adres}
+              </p>
+            )}
+
+            {loc.tags && loc.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mb-3">
+                {loc.tags.map((tag) => (
+                  <span key={tag} className="bg-navy-50 text-navy-400 px-2 py-0.5 rounded-full text-xs">{tag}</span>
+                ))}
+              </div>
+            )}
+
+            <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
+              <div className="flex items-center gap-2 text-xs text-navy-500/40">
+                {loc.website && <span>🌐 Website</span>}
+                {loc.affiliate_link && <span className="text-coral-500 font-medium">💰 Affiliate</span>}
+              </div>
+              <div className="flex items-center gap-1">
+                <button onClick={() => toggleActief(loc.id, loc.actief)}
+                  className={`p-2 rounded-lg transition-colors ${loc.actief ? "text-green-500 hover:bg-green-50" : "text-red-400 hover:bg-red-50"}`}>
+                  {loc.actief ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+                </button>
+                <button onClick={() => startEdit(loc)}
+                  className="p-2 rounded-lg text-navy-500/40 hover:text-coral-500 hover:bg-coral-50 transition-colors">
+                  <Edit3 className="w-4 h-4" />
+                </button>
+                <button onClick={() => verwijder(loc.id)}
+                  className="p-2 rounded-lg text-navy-500/40 hover:text-red-500 hover:bg-red-50 transition-colors">
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {gefilterd.length === 0 && (
+        <div className="text-center py-12">
+          <MapPin className="w-12 h-12 text-navy-500/20 mx-auto mb-4" />
+          <h3 className="text-xl font-display font-bold text-navy-500 mb-2">Geen locaties gevonden</h3>
+          <p className="text-navy-500/60">Voeg een nieuwe locatie toe of pas je filters aan.</p>
+        </div>
+      )}
+    </div>
+  );
+}
+

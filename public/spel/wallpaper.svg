@@ -1,0 +1,107 @@
+<svg width="390" height="780" viewBox="0 0 390 780" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#020408"/>
+      <stop offset="50%"  stop-color="#050c18"/>
+      <stop offset="100%" stop-color="#08121e"/>
+    </linearGradient>
+    <radialGradient id="moonglow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%"   stop-color="#c8dff5" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#4878a8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="horizonfade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#1a3855" stop-opacity="0"/>
+      <stop offset="30%"  stop-color="#1a3855" stop-opacity="1"/>
+      <stop offset="70%"  stop-color="#152e48" stop-opacity="1"/>
+      <stop offset="100%" stop-color="#0e2035" stop-opacity="1"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#0e2035"/>
+      <stop offset="100%" stop-color="#05080f"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="390" height="780" fill="url(#sky)"/>
+
+  <!-- Moon glow -->
+  <circle cx="290" cy="108" r="90" fill="url(#moonglow)"/>
+  <!-- Moon disc -->
+  <circle cx="290" cy="108" r="22" fill="#e8f3fc"/>
+  <!-- Moon subtle crescent shadow -->
+  <circle cx="298" cy="104" r="18" fill="#d0e5f5" opacity="0.4"/>
+
+  <!-- Stars -->
+  <circle cx="28"  cy="52"  r="1.4" fill="white" opacity="0.8"/>
+  <circle cx="72"  cy="28"  r="1.0" fill="white" opacity="0.7"/>
+  <circle cx="115" cy="45"  r="1.6" fill="white" opacity="0.85"/>
+  <circle cx="158" cy="20"  r="1.0" fill="white" opacity="0.6"/>
+  <circle cx="196" cy="38"  r="1.2" fill="white" opacity="0.75"/>
+  <circle cx="242" cy="16"  r="0.9" fill="white" opacity="0.55"/>
+  <circle cx="345" cy="32"  r="1.1" fill="white" opacity="0.7"/>
+  <circle cx="370" cy="60"  r="1.4" fill="white" opacity="0.8"/>
+  <circle cx="52"  cy="86"  r="1.0" fill="white" opacity="0.5"/>
+  <circle cx="142" cy="76"  r="1.2" fill="white" opacity="0.65"/>
+  <circle cx="183" cy="92"  r="0.8" fill="white" opacity="0.45"/>
+  <circle cx="352" cy="138" r="0.9" fill="white" opacity="0.5"/>
+  <circle cx="18"  cy="128" r="1.1" fill="white" opacity="0.6"/>
+  <circle cx="382" cy="86"  r="1.0" fill="white" opacity="0.6"/>
+  <circle cx="88"  cy="118" r="0.8" fill="white" opacity="0.4"/>
+  <circle cx="320" cy="70"  r="1.3" fill="white" opacity="0.65"/>
+
+  <!-- Horizon glow — the key contrast element -->
+  <rect x="0" y="420" width="390" height="260" fill="url(#horizonfade)"/>
+
+  <!-- ========== CANAL HOUSE SILHOUETTE ========== -->
+  <path d="
+    M 0,780
+    L 0,612
+    L 4,612 L 4,596 L 10,596 L 10,580 L 16,580 L 16,566 L 22,558 L 28,566 L 28,580 L 34,580 L 34,596 L 40,596 L 40,612
+    L 46,612 L 46,604 L 56,592 L 66,604 L 66,612
+    L 72,612 L 72,598 L 78,598 L 78,582 L 84,582 L 84,568 L 90,562 L 90,552 L 98,542 L 106,552 L 106,562 L 110,568 L 110,582 L 116,582 L 116,598 L 122,598 L 122,612
+    L 128,612 L 128,622 L 138,622 L 138,612 L 144,612
+    L 144,600 L 152,592 L 162,600 L 162,612
+    L 168,612 L 168,598 L 174,598 L 174,582 L 180,582 L 180,567 L 186,560 L 192,567 L 192,582 L 198,582 L 198,598 L 204,598 L 204,612
+    L 212,612 L 212,620 L 224,620 L 224,607 L 238,592 L 252,607 L 252,620 L 264,620 L 264,612
+    L 270,612 L 270,596 L 276,596 L 276,580 L 282,580 L 282,564 L 288,556 L 294,564 L 294,580 L 300,580 L 300,596 L 306,596 L 306,612
+    L 312,612 L 312,602 L 320,594 L 328,602 L 328,612
+    L 334,612 L 334,597 L 340,597 L 340,580 L 346,580 L 346,565 L 352,558 L 358,565 L 358,580 L 364,580 L 364,597 L 370,597 L 370,612
+    L 376,612 L 376,620 L 390,620 L 390,780
+    Z
+  " fill="#030608"/>
+
+  <!-- Window lights — amber glow -->
+  <rect x="14"  y="576" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.7"/>
+  <rect x="14"  y="592" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.45"/>
+  <rect x="86"  y="558" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.75"/>
+  <rect x="95"  y="550" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.35"/>
+  <rect x="86"  y="574" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.6"/>
+  <rect x="99"  y="574" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.4"/>
+  <rect x="86"  y="590" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.5"/>
+  <rect x="173" y="572" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.65"/>
+  <rect x="184" y="564" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.8"/>
+  <rect x="173" y="588" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.5"/>
+  <rect x="226" y="602" width="6"  height="8"  rx="1" fill="#f5a020" opacity="0.6"/>
+  <rect x="241" y="600" width="6"  height="8"  rx="1" fill="#f5a020" opacity="0.7"/>
+  <rect x="278" y="574" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.75"/>
+  <rect x="290" y="570" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.45"/>
+  <rect x="278" y="590" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.55"/>
+  <rect x="342" y="574" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.7"/>
+  <rect x="354" y="570" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.5"/>
+  <rect x="342" y="590" width="5"  height="7"  rx="1" fill="#f5a020" opacity="0.4"/>
+
+  <!-- Canal water -->
+  <rect x="0" y="640" width="390" height="140" fill="url(#water)"/>
+
+  <!-- Moon reflection in water -->
+  <ellipse cx="290" cy="670" rx="35" ry="7" fill="#1a3855" opacity="0.7"/>
+  <ellipse cx="290" cy="670" rx="10" ry="2.5" fill="#4878a8" opacity="0.4"/>
+
+  <!-- Window reflections in water (wavy streaks) -->
+  <rect x="12"  y="642" width="3" height="25" rx="1" fill="#c07010" opacity="0.18"/>
+  <rect x="84"  y="642" width="3" height="30" rx="1" fill="#c07010" opacity="0.22"/>
+  <rect x="171" y="642" width="3" height="25" rx="1" fill="#c07010" opacity="0.18"/>
+  <rect x="239" y="642" width="3" height="28" rx="1" fill="#c07010" opacity="0.2"/>
+  <rect x="276" y="642" width="3" height="25" rx="1" fill="#c07010" opacity="0.18"/>
+  <rect x="340" y="642" width="3" height="25" rx="1" fill="#c07010" opacity="0.18"/>
+</svg>

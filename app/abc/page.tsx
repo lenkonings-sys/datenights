@@ -15,6 +15,10 @@ import Link from "next/link";
 import Navbar from "@/components/navbar";
 import { useDateIdeeen, getAbcLetters, getDatesByLetter } from "@/lib/useData2";
 import { getIcon } from "@/lib/icons";
+import { useAuth } from "@/lib/useAuth";
+import { useFavorieten } from "@/lib/useFavorieten";
+import FavorietKnop from "@/components/FavorietKnop";
+
 
 // ============================================
 // ABC DATE PAGINA — SUPABASE VERSIE
@@ -24,6 +28,9 @@ function AbcDates() {
   const letters = getAbcLetters(ideeen);
   const [activeLetter, setActiveLetter] = useState<string | null>(null);
   const alfabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+  const { user, isIngelogd } = useAuth();
+const { isFavoriet, toggleFavoriet } = useFavorieten(user?.id);
+
 
   if (laden) {
     return (
@@ -91,12 +98,20 @@ function AbcDates() {
                     const IconComponent = getIcon(date.icon);
                     return (
                       <div key={date.id} className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 hover:shadow-md hover:border-coral-100 transition-all group">
-                        <div className="flex items-start gap-4">
-                          <div className="w-12 h-12 bg-coral-50 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
-                            <IconComponent className="w-6 h-6 text-coral-500" />
-                          </div>
-                          <div className="flex-1">
-                            <h3 className="font-display font-bold text-navy-500 mb-1">{date.naam}</h3>
+  <div className="flex items-start gap-4">
+  <div className="w-12 h-12 bg-coral-50 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+    <IconComponent className="w-6 h-6 text-coral-500" />
+  </div>
+  <div className="flex-1">
+    <div className="flex items-start justify-between mb-1">
+      <h3 className="font-display font-bold text-navy-500">{date.naam}</h3>
+      <FavorietKnop
+        dateIdeeId={date.id}
+        isFavoriet={isFavoriet(date.id)}
+        isIngelogd={isIngelogd}
+        onToggle={toggleFavoriet}
+      />
+    </div>
                             <p className="text-sm text-navy-500/60 mb-3">{date.beschrijving}</p>
 
                             <div className="flex flex-wrap gap-2 mb-3">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, Suspense } from "react";
 import { Heart, Download, Loader2, CheckCircle, XCircle, AlertCircle, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import Navbar from "@/components/navbar";
@@ -20,7 +20,7 @@ interface OrderStatus {
   tokens?: DownloadToken[];
 }
 
-export default function SuccesPage() {
+function SuccesInhoud() {
   const searchParams = useSearchParams();
   const orderId = searchParams.get("order_id");
   const [order, setOrder] = useState<OrderStatus | null>(null);
@@ -163,5 +163,20 @@ export default function SuccesPage() {
         </div>
       </div>
     </main>
+  );
+}
+
+export default function SuccesPage() {
+  return (
+    <Suspense fallback={
+      <main className="bg-warmwit min-h-screen">
+        <Navbar />
+        <div className="min-h-screen pt-24 flex items-center justify-center">
+          <Loader2 className="w-10 h-10 text-coral-500 animate-spin" />
+        </div>
+      </main>
+    }>
+      <SuccesInhoud />
+    </Suspense>
   );
 }

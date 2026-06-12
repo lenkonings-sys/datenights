@@ -54,12 +54,13 @@ export function useDateIdeeen() {
 
   useEffect(() => {
     const fetch = async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("date_ideeen")
         .select("*")
         .eq("actief", true)
         .order("abc_letter")
         .order("naam");
+      if (error) console.error("useDateIdeeen fout:", error);
       if (data) setIdeeen(data);
       setLaden(false);
     };
@@ -75,11 +76,12 @@ export function useProducten() {
 
   useEffect(() => {
     const fetch = async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("producten")
         .select("*")
         .eq("actief", true)
         .order("volgorde");
+      if (error) console.error("useProducten fout:", error);
       if (data) setProducten(data);
       setLaden(false);
     };
